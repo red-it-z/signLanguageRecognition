@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Recorded dataset samples (kept out of Git to avoid bloat and manifest conflicts)
+dataset/
+
+# Optional: uncomment if you don't want to track MediaPipe model binaries in Git
+# *.task
