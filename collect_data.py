@@ -1,4 +1,3 @@
-
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -6,6 +5,7 @@ import os
 import csv
 import re
 import time
+import math
 from datetime import datetime
 
 # -----------------------------
@@ -13,6 +13,7 @@ from datetime import datetime
 # -----------------------------
 
 RECORDINGS_PER_SAMPLE = 30
+COUNTDOWN = 3
 RECORDER = input("Enter your name: ").strip() or "Unknown"
 
 LABELS = {
@@ -20,7 +21,8 @@ LABELS = {
     ord("2"): "Yes",
     ord("3"): "No",
     ord("4"): "Thank_You",
-    ord("5"): "Help"
+    ord("5"): "Help",
+    ord("6"): "Bye"
 }
 
 DATASET_FOLDER = "dataset"
@@ -187,7 +189,7 @@ if not camera.isOpened():
 
 print("\nDATA COLLECTION STARTED")
 print("1 = Hello | 2 = Yes | 3 = No")
-print("4 = Thank You | 5 = Help")
+print("4 = Thank You | 5 = Help | 6 = Bye")
 print("SPACE = Record | Q = Quit\n")
 
 with Vision.HandLandmarker.create_from_options(hand_options) as hand_detector:
@@ -251,7 +253,7 @@ with Vision.HandLandmarker.create_from_options(hand_options) as hand_detector:
 
             cv2.putText(
                 frame,
-                "1-5: Select sign | SPACE: Record | Q: Quit",
+                "1-6: Select sign | SPACE: Record | Q: Quit",
                 (20, height - 20),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.55, LINE_COLOR, 2
@@ -270,6 +272,36 @@ with Vision.HandLandmarker.create_from_options(hand_options) as hand_detector:
             elif key == ord(" "):
 
                 print(f"\nRecording {selected_label}...")
+
+                start_time = time.time()
+
+                while (time.time() - start_time) < COUNTDOWN:
+
+                    success, frame = camera.read()
+
+                    if not success:
+                        print("Camera error. Sample cancelled.")
+                        break
+
+                    frame = cv2.flip(frame, 1)
+
+                    elapsed = time.time() - start_time
+                    seconds_left = math.ceil(COUNTDOWN - elapsed)
+
+                    cv2.putText(
+                        frame,
+                        f"Recording: {seconds_left}",
+                        (20, 80),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        1.0, DOT_COLOR, 3    
+                    )                    
+
+                    cv2.imshow(
+                        "Sign Language Data Collection", frame
+                    )
+                    
+                    cv2.waitKey(1)
+
 
                 pose_frames = []
                 hand_frames = []
